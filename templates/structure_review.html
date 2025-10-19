@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>确认标书结构</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .notice {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 4px;
+        }
+
+        .notice h3 {
+            color: #856404;
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+
+        .notice p {
+            color: #856404;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .chapters {
+            margin-bottom: 30px;
+        }
+
+        .chapter-item {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s;
+        }
+
+        .chapter-item:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }
+
+        .chapter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+
+        .chapter-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .chapter-number {
+            background: #667eea;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .chapter-title input {
+            flex: 1;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 16px;
+        }
+
+        .btn-remove {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-remove:hover {
+            background: #c82333;
+        }
+
+        .chapter-detail {
+            margin-top: 10px;
+        }
+
+        .chapter-detail label {
+            display: block;
+            color: #495057;
+            font-size: 14px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .chapter-detail textarea {
+            width: 100%;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 10px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 80px;
+            font-family: inherit;
+        }
+
+        .chapter-detail textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .toggle-row {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .small-note {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .requirements-list {
+            margin-top: 10px;
+        }
+
+        .requirement-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .requirement-item input {
+            flex: 1;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 14px;
+        }
+
+        .requirement-item button {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .btn-add {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .btn-add:hover {
+            background: #218838;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            padding-top: 20px;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-back {
+            background: #fff;
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-back:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6c757d;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 id="bid-title">正在加载...</h1>
+            <p>请仔细审查下方的章节结构，您可以修改章节名称、写作方法和需要的信息</p>
+        </div>
+
+        <div class="content">
+            <div class="notice">
+                <h3>📝 温馨提示</h3>
+                <p>
+                    • AI 已根据您上传的模板分析出章节结构和写作要求<br>
+                    • 您可以修改章节名称、调整写作方法、增删需要的信息<br>
+                    • 确认无误后，点击"确认并开始编写"进入下一步<br>
+                    • 也可以点击"保存草稿"暂存当前修改
+                </p>
+            </div>
+
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>正在加载标书结构...</p>
+            </div>
+
+            <div id="chapters-container" class="chapters" style="display: none;">
+                <!-- 章节将动态加载到这里 -->
+            </div>
+
+            <button class="btn btn-add" onclick="addChapter()" id="btn-add-chapter" style="display: none;">
+                ➕ 添加新章节
+            </button>
+
+            <div class="actions" id="actions" style="display: none;">
+                <button class="btn btn-back" onclick="goBack()">← 返回</button>
+                <button class="btn btn-secondary" onclick="saveDraft()">保存草稿</button>
+                <button class="btn btn-primary" onclick="confirmStructure()">✓ 确认并开始编写</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bidId = {{ bid_id }};
+        let bidData = null;
+
+        function normalizeStructure(structure) {
+            if (!structure || !Array.isArray(structure.chapters)) {
+                return;
+            }
+            structure.chapters.forEach(chapter => {
+                if (!chapter) return;
+                if (chapter.method && !chapter.writing_guide) {
+                    chapter.writing_guide = chapter.method;
+                }
+                delete chapter.method;
+                if (Array.isArray(chapter.requirements)) {
+                    if (!Array.isArray(chapter.required_info) || chapter.required_info.length === 0) {
+                        chapter.required_info = [...chapter.requirements];
+                    }
+                }
+                delete chapter.requirements;
+                chapter.writing_guide = chapter.writing_guide || '';
+                chapter.required_info = Array.isArray(chapter.required_info) ? chapter.required_info : [];
+                chapter.writing_examples = Array.isArray(chapter.writing_examples) ? chapter.writing_examples : [];
+                chapter.required_forms = Array.isArray(chapter.required_forms) ? chapter.required_forms : [];
+                chapter.placeholder_fields = Array.isArray(chapter.placeholder_fields) ? chapter.placeholder_fields : [];
+                chapter.narrative_requirements = Array.isArray(chapter.narrative_requirements) ? chapter.narrative_requirements : [];
+                chapter.requires_content = chapter.hasOwnProperty('requires_content') ? !!chapter.requires_content : true;
+                chapter.non_fill_reason = chapter.non_fill_reason || '';
+            });
+        }
+
+        // 页面加载时获取标书数据
+        async function loadBidData() {
+            try {
+                const response = await fetch(`/api/user/bids/${bidId}`);
+                const data = await response.json();
+
+                if (data.success) {
+                    bidData = data.bid;
+                    document.getElementById('bid-title').textContent = bidData.title;
+                     normalizeStructure(bidData.structure);
+                    renderChapters(bidData.structure);
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('chapters-container').style.display = 'block';
+                    document.getElementById('btn-add-chapter').style.display = 'block';
+                    document.getElementById('actions').style.display = 'flex';
+                } else {
+                    alert('加载失败: ' + data.message);
+                }
+            } catch (error) {
+                alert('加载失败: ' + error.message);
+            }
+        }
+
+        // 渲染章节列表
+        function renderChapters(structure) {
+            const container = document.getElementById('chapters-container');
+            container.innerHTML = '';
+
+            if (!structure || !structure.chapters) return;
+
+            structure.chapters.forEach((chapter, index) => {
+                const chapterDiv = document.createElement('div');
+                chapterDiv.className = 'chapter-item';
+                chapterDiv.innerHTML = `
+                    <div class="chapter-header">
+                        <div class="chapter-title">
+                            <div class="chapter-number">${index + 1}</div>
+                            <input type="text" value="${chapter.title}"
+                                   onchange="updateChapter(${index}, 'title', this.value)"
+                                   placeholder="章节名称">
+                        </div>
+                        ${structure.chapters.length > 1 ? `<button class="btn-remove" onclick="removeChapter(${index})">删除</button>` : ''}
+                    </div>
+                    <div class="chapter-detail">
+                        <label>📖 写作方法和说明：</label>
+                        <textarea onchange="updateChapter(${index}, 'writing_guide', this.value)"
+                                  placeholder="描述该章节的写作方法和注意事项">${chapter.writing_guide || ''}</textarea>
+                    </div>
+                    <div class="chapter-detail">
+                        <label>🧾 模板示例 / 固定格式：</label>
+                        <div class="requirements-list" id="examples-${index}">
+                            ${(chapter.writing_examples || []).map((example, exIndex) => `
+                                <div class="requirement-item">
+                                    <input type="text" value="${example}"
+                                           onchange="updateExample(${index}, ${exIndex}, this.value)"
+                                           placeholder="例如：标准句式、段落示例等">
+                                    <button onclick="removeExample(${index}, ${exIndex})">删除</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="btn-add" onclick="addExample(${index})">+ 添加示例</button>
+                    </div>
+                    <div class="chapter-detail">
+                        <label>🔖 模板填空字段：</label>
+                        <div class="requirements-list" id="placeholders-${index}">
+                            ${(chapter.placeholder_fields || []).map((item, fieldIndex) => `
+                                <div class="requirement-item">
+                                    <input type="text" value="${item}"
+                                           onchange="updatePlaceholder(${index}, ${fieldIndex}, this.value)"
+                                           placeholder="例如：项目名称、法人代表、联系方式等">
+                                    <button onclick="removePlaceholder(${index}, ${fieldIndex})">删除</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="btn-add" onclick="addPlaceholder(${index})">+ 添加填空项</button>
+                        <p class="small-note">识别模板中的下划线、括号、冒号留白等字段，可在此补充或编辑。</p>
+                    </div>
+                    <div class="chapter-detail">
+                        <label>📝 长段说明 / 扩写主题：</label>
+                        <div class="requirements-list" id="narratives-${index}">
+                            ${(chapter.narrative_requirements || []).map((item, narrIndex) => `
+                                <div class="requirement-item">
+                                    <input type="text" value="${item}"
+                                           onchange="updateNarrative(${index}, ${narrIndex}, this.value)"
+                                           placeholder="例如：项目概况、组织保障、风险控制等">
+                                    <button onclick="removeNarrative(${index}, ${narrIndex})">删除</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="btn-add" onclick="addNarrative(${index})">+ 添加说明主题</button>
+                    </div>
+                    <div class="chapter-detail">
+                        <label>📎 需提交的表格或附件：</label>
+                        <div class="requirements-list" id="forms-${index}">
+                            ${(chapter.required_forms || []).map((form, formIndex) => `
+                                <div class="requirement-item">
+                                    <input type="text" value="${form}"
+                                           onchange="updateForm(${index}, ${formIndex}, this.value)"
+                                           placeholder="例如：承诺函、报价表、盖章页等">
+                                    <button onclick="removeForm(${index}, ${formIndex})">删除</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="btn-add" onclick="addForm(${index})">+ 添加表格/附件</button>
+                    </div>
+                    <div class="chapter-detail">
+                        <label>📋 需要提供的信息：</label>
+                        <div class="requirements-list" id="requirements-${index}">
+                            ${(chapter.required_info || []).map((req, reqIndex) => `
+                                <div class="requirement-item">
+                                    <input type="text" value="${req}"
+                                           onchange="updateRequirement(${index}, ${reqIndex}, this.value)"
+                                           placeholder="例如：公司名称、项目背景等">
+                                    <button onclick="removeRequirement(${index}, ${reqIndex})">删除</button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <button class="btn-add" onclick="addRequirement(${index})">+ 添加信息项</button>
+                    </div>
+                    <div class="chapter-detail">
+                        <label>✅ 是否需要填写：</label>
+                        <div class="toggle-row">
+                            <label style="font-size: 14px;">
+                                <input type="checkbox" ${chapter.requires_content !== false ? 'checked' : ''} onchange="toggleRequiresContent(${index}, this.checked)">
+                                需要由投标人填写/生成本章节内容
+                            </label>
+                            <textarea id="non-fill-${index}" placeholder="若模板说明无需填写，请在此说明原因" ${chapter.requires_content !== false ? 'disabled' : ''} onchange="updateNonFillReason(${index}, this.value)">${chapter.non_fill_reason || ''}</textarea>
+                            <span class="small-note">默认勾选表示本章节需要填写；若模板已有成文或明确无需填写，请取消勾选并给出原因，以便生成流程自动跳过。</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(chapterDiv);
+            });
+        }
+
+        // 更新章节信息
+        function updateChapter(index, field, value) {
+            if (!bidData.structure.chapters[index]) return;
+            bidData.structure.chapters[index][field] = value;
+        }
+
+        // 更新需求信息
+        function updateRequirement(chapterIndex, reqIndex, value) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].required_info)) {
+                bidData.structure.chapters[chapterIndex].required_info = [];
+            }
+            bidData.structure.chapters[chapterIndex].required_info[reqIndex] = value;
+        }
+
+        function updatePlaceholder(chapterIndex, fieldIndex, value) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].placeholder_fields)) {
+                bidData.structure.chapters[chapterIndex].placeholder_fields = [];
+            }
+            bidData.structure.chapters[chapterIndex].placeholder_fields[fieldIndex] = value;
+        }
+
+        function addPlaceholder(chapterIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].placeholder_fields)) {
+                bidData.structure.chapters[chapterIndex].placeholder_fields = [];
+            }
+            bidData.structure.chapters[chapterIndex].placeholder_fields.push('');
+            renderChapters(bidData.structure);
+        }
+
+        function removePlaceholder(chapterIndex, fieldIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].placeholder_fields)) {
+                return;
+            }
+            bidData.structure.chapters[chapterIndex].placeholder_fields.splice(fieldIndex, 1);
+            renderChapters(bidData.structure);
+        }
+
+        function updateNarrative(chapterIndex, narrIndex, value) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].narrative_requirements)) {
+                bidData.structure.chapters[chapterIndex].narrative_requirements = [];
+            }
+            bidData.structure.chapters[chapterIndex].narrative_requirements[narrIndex] = value;
+        }
+
+        function addNarrative(chapterIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].narrative_requirements)) {
+                bidData.structure.chapters[chapterIndex].narrative_requirements = [];
+            }
+            bidData.structure.chapters[chapterIndex].narrative_requirements.push('');
+            renderChapters(bidData.structure);
+        }
+
+        function removeNarrative(chapterIndex, narrIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].narrative_requirements)) {
+                return;
+            }
+            bidData.structure.chapters[chapterIndex].narrative_requirements.splice(narrIndex, 1);
+            renderChapters(bidData.structure);
+        }
+
+        function updateExample(chapterIndex, exIndex, value) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].writing_examples)) {
+                bidData.structure.chapters[chapterIndex].writing_examples = [];
+            }
+            bidData.structure.chapters[chapterIndex].writing_examples[exIndex] = value;
+        }
+
+        function addExample(chapterIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].writing_examples)) {
+                bidData.structure.chapters[chapterIndex].writing_examples = [];
+            }
+            bidData.structure.chapters[chapterIndex].writing_examples.push('');
+            renderChapters(bidData.structure);
+        }
+
+        function removeExample(chapterIndex, exIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].writing_examples)) {
+                return;
+            }
+            bidData.structure.chapters[chapterIndex].writing_examples.splice(exIndex, 1);
+            renderChapters(bidData.structure);
+        }
+
+        function updateForm(chapterIndex, formIndex, value) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].required_forms)) {
+                bidData.structure.chapters[chapterIndex].required_forms = [];
+            }
+            bidData.structure.chapters[chapterIndex].required_forms[formIndex] = value;
+        }
+
+        function addForm(chapterIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].required_forms)) {
+                bidData.structure.chapters[chapterIndex].required_forms = [];
+            }
+            bidData.structure.chapters[chapterIndex].required_forms.push('');
+            renderChapters(bidData.structure);
+        }
+
+        function removeForm(chapterIndex, formIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].required_forms)) {
+                return;
+            }
+            bidData.structure.chapters[chapterIndex].required_forms.splice(formIndex, 1);
+            renderChapters(bidData.structure);
+        }
+
+        // 添加新章节
+        function addChapter() {
+            const newChapter = {
+                title: '新章节',
+                writing_guide: '',
+                writing_examples: [],
+                placeholder_fields: [],
+                narrative_requirements: [],
+                required_forms: [],
+                required_info: [],
+                requires_content: true,
+                non_fill_reason: ''
+            };
+            bidData.structure.chapters.push(newChapter);
+            renderChapters(bidData.structure);
+        }
+
+        // 删除章节
+        function removeChapter(index) {
+            if (bidData.structure.chapters.length <= 1) {
+                alert('至少需要保留一个章节');
+                return;
+            }
+            if (confirm('确定要删除这个章节吗？')) {
+                bidData.structure.chapters.splice(index, 1);
+                renderChapters(bidData.structure);
+            }
+        }
+
+        // 添加需求信息
+        function addRequirement(chapterIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].required_info)) {
+                bidData.structure.chapters[chapterIndex].required_info = [];
+            }
+            bidData.structure.chapters[chapterIndex].required_info.push('');
+            renderChapters(bidData.structure);
+        }
+
+        // 删除需求信息
+        function removeRequirement(chapterIndex, reqIndex) {
+            if (!Array.isArray(bidData.structure.chapters[chapterIndex].required_info)) {
+                return;
+            }
+            bidData.structure.chapters[chapterIndex].required_info.splice(reqIndex, 1);
+            renderChapters(bidData.structure);
+        }
+
+        function toggleRequiresContent(chapterIndex, checked) {
+            const chapter = bidData.structure.chapters[chapterIndex];
+            chapter.requires_content = checked;
+            if (!checked && !chapter.non_fill_reason) {
+                chapter.non_fill_reason = '模板说明该部分无需填写。';
+            }
+            renderChapters(bidData.structure);
+        }
+
+        function updateNonFillReason(chapterIndex, value) {
+            const chapter = bidData.structure.chapters[chapterIndex];
+            chapter.non_fill_reason = value;
+        }
+
+        // 保存草稿
+        async function saveDraft() {
+            try {
+                const response = await fetch(`/api/user/bids/${bidId}/structure`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        structure: bidData.structure,
+                        confirm: false
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('草稿已保存！');
+                } else {
+                    alert('保存失败: ' + data.message);
+                }
+            } catch (error) {
+                alert('保存失败: ' + error.message);
+            }
+        }
+
+        // 确认结构
+        async function confirmStructure() {
+            if (!confirm('确认结构后将开始编写标书，确定要继续吗？')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/user/bids/${bidId}/structure`, {
+                    method: 'PUT',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        structure: bidData.structure,
+                        confirm: true
+                    })
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    alert('结构已确认！即将进入编写页面...');
+                    window.location.href = `/user/bid/${bidId}`;
+                } else {
+                    alert('确认失败: ' + data.message);
+                }
+            } catch (error) {
+                alert('确认失败: ' + error.message);
+            }
+        }
+
+        // 返回
+        function goBack() {
+            if (confirm('返回将不保存当前修改，确定要返回吗？')) {
+                window.location.href = '/user';
+            }
+        }
+
+        // 页面加载完成后执行
+        window.onload = loadBidData;
+    </script>
+</body>
+</html>

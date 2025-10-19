@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的标书 - 标书编写系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            font-size: 1.5em;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-logout {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 30px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            color: #333;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-small {
+            padding: 6px 14px;
+            font-size: 0.9em;
+        }
+
+        .bids-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .bid-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .bid-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+        }
+
+        .bid-card-header {
+            margin-bottom: 15px;
+        }
+
+        .bid-card h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .bid-card p {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .badge-uploading {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-structure-review {
+            background: #fff3e0;
+            color: #e65100;
+        }
+
+        .badge-writing {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-completed {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .bid-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .bid-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            background: white;
+            border-radius: 12px;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 1em;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <h1>📝 我的标书</h1>
+            <div class="user-info">
+                <span id="username">用户</span>
+                <button class="btn-logout" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>标书列表</h2>
+            <button class="btn btn-primary" onclick="showCreateBid()">➕ 创建新标书</button>
+        </div>
+
+        <div id="bids-container" class="bids-grid"></div>
+    </div>
+
+    <!-- 创建标书模态框 -->
+    <div id="modal-create-bid" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom: 20px;">📄 创建新标书</h3>
+            <form onsubmit="return createBid(event)" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label>标书标题 *</label>
+                    <input type="text" id="bid-title" required placeholder="例如: XX项目投标文件">
+                </div>
+                <div class="form-group">
+                    <label>标书描述</label>
+                    <textarea id="bid-description" placeholder="简要描述本标书..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>上传模板文件 * (.doc, .docx, .txt)</label>
+                    <input type="file" id="template-file" accept=".doc,.docx,.txt" required>
+                    <small style="color: #666; display: block; margin-top: 5px;">
+                        💡 上传您的标书模板，AI 将分析其结构并生成章节大纲供您确认
+                    </small>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-danger" onclick="closeModal('modal-create-bid')">取消</button>
+                    <button type="submit" class="btn btn-primary" id="btn-create">创建并分析</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let bids = [];
+
+        // 加载标书列表
+        async function loadBids() {
+            try {
+                const response = await fetch('/api/user/bids');
+                const data = await response.json();
+
+                if (data.success) {
+                    bids = data.bids;
+                    renderBids();
+                }
+            } catch (error) {
+                console.error('加载失败:', error);
+            }
+        }
+
+        // 渲染标书列表
+        function renderBids() {
+            const container = document.getElementById('bids-container');
+
+            if (bids.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">📄</div>
+                        <h3>还没有标书</h3>
+                        <p>点击"创建新标书"开始编写您的第一份标书</p>
+                        <button class="btn btn-primary" onclick="showCreateBid()">创建新标书</button>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+
+            bids.forEach(bid => {
+                const card = document.createElement('div');
+                card.className = 'bid-card';
+                card.onclick = () => openBid(bid.id);
+
+                const statusText = {
+                    'uploading': '上传中',
+                    'structure_review': '待确认结构',
+                    'writing': '编写中',
+                    'completed': '已完成'
+                }[bid.status] || '未知状态';
+
+                card.innerHTML = `
+                    <div class="bid-card-header">
+                        <h3>${bid.title}</h3>
+                        <span class="badge badge-${bid.status.replace('_', '-')}">${statusText}</span>
+                    </div>
+                    <p>${bid.description || '暂无描述'}</p>
+                    <div class="bid-card-footer">
+                        <small style="color: #999;">更新于 ${new Date(bid.updated_at).toLocaleDateString()}</small>
+                        <div class="bid-actions" onclick="event.stopPropagation()">
+                            <button class="btn btn-primary btn-small" onclick="openBid(${bid.id})">编辑</button>
+                            <button class="btn btn-danger btn-small" onclick="deleteBid(${bid.id})">删除</button>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
+            });
+        }
+
+        // 显示创建标书模态框
+        function showCreateBid() {
+            document.getElementById('modal-create-bid').classList.add('show');
+        }
+
+        // 创建标书
+        async function createBid(e) {
+            e.preventDefault();
+
+            const title = document.getElementById('bid-title').value;
+            const description = document.getElementById('bid-description').value;
+            const file = document.getElementById('template-file').files[0];
+
+            if (!file) {
+                alert('请上传模板文件');
+                return false;
+            }
+
+            // 禁用提交按钮，显示加载状态
+            const btnCreate = document.getElementById('btn-create');
+            const originalText = btnCreate.textContent;
+            btnCreate.disabled = true;
+            btnCreate.textContent = '正在分析模板...';
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('title', title);
+                formData.append('description', description);
+
+                const response = await fetch('/api/user/bids', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert(data.message);
+                    closeModal('modal-create-bid');
+                    // 跳转到结构确认页面
+                    window.location.href = `/user/bid/${data.bid.id}`;
+                } else {
+                    alert('创建失败: ' + data.message);
+                    btnCreate.disabled = false;
+                    btnCreate.textContent = originalText;
+                }
+            } catch (error) {
+                alert('创建失败: ' + error.message);
+                btnCreate.disabled = false;
+                btnCreate.textContent = originalText;
+            }
+
+            return false;
+        }
+
+        // 打开标书
+        function openBid(bidId) {
+            window.location.href = `/user/bid/${bidId}`;
+        }
+
+        // 删除标书
+        async function deleteBid(bidId) {
+            if (!confirm('确定要删除此标书吗？此操作不可恢复！')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/user/bids/${bidId}/delete`, {
+                    method: 'DELETE'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    loadBids();
+                } else {
+                    alert('删除失败: ' + data.message);
+                }
+            } catch (error) {
+                alert('删除失败: ' + error.message);
+            }
+        }
+
+        // 关闭模态框
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // 退出登录
+        async function logout() {
+            try {
+                await fetch('/api/logout', { method: 'POST' });
+                window.location.href = '/login';
+            } catch (error) {
+                console.error('退出失败:', error);
+            }
+        }
+
+        // 页面加载时初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            loadBids();
+        });
+    </script>
+</body>
+</html>
